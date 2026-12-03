@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neutral Lens | العدسة المحايدة</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="scene" aria-hidden="true">
+      <div class="lens">
+        <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="core"></i>
+      </div>
+    </div>
+    <h1>العدسة المحايدة</h1>
+    <p>Neutral Lens: تحلل صياغة الأخبار. الأداة ممكن تغلط.</p>
+  </header>
+
+  <section class="card tilt">
+    <label for="text">ألصق الخبر هنا</label>
+    <textarea id="text" maxlength="4000" dir="auto"></textarea>
+    <div class="buttons">
+      <button id="analyse">حلّل الصياغة</button>
+      <button id="verify" class="ghost">تحقق من المصادر</button>
+    </div>
+    <p style="margin:14px 0 0;text-align:center;font-size:.9rem;opacity:.75">نسخة تجريبية: لكل مستخدم 5 تحليلات و3 عمليات تحقق في اليوم تقريباً.</p>
+  </section>
+
+  <div id="loader" hidden><span></span><span></span><span></span></div>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" class="card reveal" hidden>
+    <h2>النص</h2>
+    <p id="marked" dir="auto"></p>
+    <div class="legend"><b class="loaded">كلمة مشحونة</b><b class="opinion">رأي</b><b class="unsourced">بدون مصدر</b></div>
+    <h2>الملاحظات</h2>
+    <ul id="notes"></ul>
+    <h2>صياغة محايدة</h2>
+    <p id="neutral" dir="auto"></p>
+  </section>
+
+  <section id="check" class="card reveal" hidden>
+    <h2>التحقق</h2>
+    <p id="answer" dir="auto"></p>
+    <ul id="links"></ul>
+  </section>
+</main>
+<script src="script.js?v=2"></script>
+</body>
+</html>

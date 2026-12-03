@@ -1,0 +1,49 @@
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:"Segoe UI",Tahoma,sans-serif;background:radial-gradient(circle at 50% 0,#1d2760,#080a18 65%) fixed;color:#eef0ff;min-height:100vh;line-height:1.8}
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:760px;margin:auto;padding:24px 16px 60px}
+header{text-align:center}
+h1{font-size:2.2rem;background:linear-gradient(90deg,#6ee7ff,#c084fc,#6ee7ff);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+header p{opacity:.7}
+.scene{height:170px;display:grid;place-items:center;perspective:700px}
+.lens{position:relative;width:130px;height:130px;transform-style:preserve-3d;animation:float 5s ease-in-out infinite}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid #6ee7ff;box-shadow:0 0 18px #6ee7ff88}
+.r1{animation:spinX 6s linear infinite}
+.r2{border-color:#c084fc;box-shadow:0 0 18px #c084fc88;animation:spinY 8s linear infinite}
+.r3{inset:16px;border-color:#f9a8d4;animation:spinXY 10s linear infinite}
+.core{position:absolute;inset:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#6ee7ff 35%,#3b2a8c);box-shadow:0 0 35px #6ee7ff}
+.card{margin-top:22px;padding:22px;border-radius:20px;background:#ffffff0f;border:1px solid #ffffff22;backdrop-filter:blur(12px);box-shadow:0 20px 50px #0008}
+.tilt{transition:transform .15s ease-out}
+.reveal{animation:flipIn .7s ease both;transform-origin:top}
+label,h2{display:block;font-size:1.05rem;color:#9fdcff;margin:6px 0}
+textarea{width:100%;min-height:140px;padding:14px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:inherit;font:inherit;resize:vertical}
+textarea:focus{outline:2px solid #6ee7ff}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+button{flex:1;padding:12px 20px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;color:#080a18;background:linear-gradient(135deg,#6ee7ff,#c084fc);box-shadow:0 6px 0 #4c3a99;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 #4c3a99}
+button.ghost{background:#eef0ff}
+button:disabled{opacity:.5;cursor:wait}
+#marked,#neutral,#answer{white-space:pre-wrap;overflow-wrap:anywhere}
+mark{border-radius:5px;padding:0 4px;color:#111}
+.loaded{background:#ffb3b3}.opinion{background:#ffe08a}.unsourced{background:#b3d4ff}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.legend b{color:#111;border-radius:6px;padding:0 8px;font-size:.8rem}
+ul{list-style:none}
+li{margin:8px 0;padding:10px 14px;border-radius:10px;background:#ffffff10;animation:slide .5s ease both;overflow-wrap:anywhere}
+a{color:#6ee7ff}
+#loader{display:flex;justify-content:center;gap:10px;margin-top:24px}
+#loader span{width:14px;height:14px;border-radius:50%;background:#6ee7ff;animation:bounce .8s ease-in-out infinite}
+#loader span:nth-child(2){animation-delay:.15s;background:#c084fc}
+#loader span:nth-child(3){animation-delay:.3s;background:#f9a8d4}
+#error{margin-top:18px;padding:12px;border-radius:10px;background:#7f1d1dcc}
+@keyframes shine{to{background-position:200%}}
+@keyframes float{50%{translate:0 -10px}}
+@keyframes spinX{from{transform:rotateX(0) rotateY(25deg)}to{transform:rotateX(360deg) rotateY(25deg)}}
+@keyframes spinY{from{transform:rotateY(0) rotateX(25deg)}to{transform:rotateY(360deg) rotateX(25deg)}}
+@keyframes spinXY{to{transform:rotateX(360deg) rotateY(-360deg)}}
+@keyframes flipIn{from{opacity:0;transform:perspective(800px) rotateX(-35deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}}
+@keyframes bounce{50%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
