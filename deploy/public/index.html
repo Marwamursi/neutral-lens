@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neutral Lens | العدسة المحايدة</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -26,7 +26,46 @@
       <button id="analyse">حلّل الصياغة</button>
       <button id="verify" class="ghost">تحقق من المصادر</button>
     </div>
-    <p style="margin:14px 0 0;text-align:center;font-size:.9rem;opacity:.75">نسخة تجريبية: لكل مستخدم 5 تحليلات و3 عمليات تحقق في اليوم تقريباً.</p>
+    <p id="limits" class="limits">نسخة تجريبية: لكل مستخدم 5 تحليلات و3 عمليات تحقق في اليوم تقريباً.</p>
+  </section>
+
+  <section id="pro" class="card pro" hidden>
+    <h2>Neutral Lens Pro</h2>
+    <p>100 تحليل و50 عملية تحقق في اليوم، لغرف الأخبار والمنظمات. <b id="price"></b> لكل <span id="days"></span> يوم.</p>
+
+    <div id="pro-on" hidden>
+      <p class="ok">اشتراكك شغال لحدي <b id="until"></b>.</p>
+      <p id="renew-note" class="hint" hidden>طلب التجديد بتاعك قيد المراجعة.</p>
+    </div>
+    <p id="pro-pending" class="hint" hidden>استلمنا طلبك وبنراجع التحويل. حنفعّل اشتراكك خلال 24 ساعة، وما محتاج تعمل حاجة تانية.</p>
+    <p id="pro-rejected" class="bad" hidden>ما لقينا التحويل دا. لو حولت فعلاً، اتأكد من رقم العملية وأرسل الطلب تاني أو تواصل معانا.</p>
+
+    <details id="pay">
+      <summary id="pay-title">اشترك بتحويل بنكي</summary>
+      <ol class="steps">
+        <li>حوّل <b id="price2"></b> إلى <b id="bank"></b><br>
+          رقم الحساب: <code id="account" dir="ltr"></code><br>
+          باسم: <b id="holder"></b> (المستلم Neutral Lens)</li>
+        <li>انسخ رقم العملية من إشعار التحويل واكتبه هنا.</li>
+      </ol>
+      <form id="order-form" class="order">
+        <input id="o-name" placeholder="اسمك أو اسم المؤسسة" maxlength="80" required>
+        <input id="o-contact" placeholder="رقم تلفونك أو إيميلك" maxlength="80" required dir="auto">
+        <input id="o-ref" placeholder="رقم العملية" maxlength="40" required dir="ltr">
+        <button type="submit">أرسلت التحويل</button>
+      </form>
+      <p class="hint">بإرسال الطلب إنت موافق على <a href="terms.html" target="_blank">الشروط وسياسة الاسترجاع</a>.</p>
+    </details>
+
+    <details>
+      <summary>رمز Pro بتاعك</summary>
+      <p class="hint">احفظه عشان تستعمل الاشتراك في جهاز تاني، أو الصق رمز عندك:</p>
+      <code id="token-show" dir="ltr"></code>
+      <div class="token-row">
+        <input id="token-input" dir="ltr" placeholder="nl_..." autocomplete="off" spellcheck="false">
+        <button id="token-save" class="ghost" type="button">استخدم الرمز</button>
+      </div>
+    </details>
   </section>
 
   <div id="loader" hidden><span></span><span></span><span></span></div>
@@ -48,6 +87,6 @@
     <ul id="links"></ul>
   </section>
 </main>
-<script src="script.js?v=2"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>

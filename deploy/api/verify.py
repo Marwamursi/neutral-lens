@@ -13,4 +13,4 @@ def check(text, key):
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        run(self, check, limit=3)
+        run(self, check, "verify", limit=3, pro_limit=50)

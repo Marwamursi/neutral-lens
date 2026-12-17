@@ -47,3 +47,18 @@ a{color:#6ee7ff}
 @keyframes slide{from{opacity:0;transform:translateX(30px)}}
 @keyframes bounce{50%{transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.limits{margin:14px 0 0;text-align:center;font-size:.9rem;opacity:.75}
+.pro p{margin:6px 0 14px}
+.pro .hint{font-size:.85rem;opacity:.8;margin-top:12px}
+.pro details{margin-top:14px}
+.pro summary{cursor:pointer;color:#9fdcff}
+.token-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.token-row input{flex:2;min-width:180px;padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:inherit;font:inherit}
+#token-show{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;background:#0006;overflow-wrap:anywhere;user-select:all}
+.pro .ok{color:#86efac}
+.pro .bad{color:#fca5a5}
+.steps{margin:12px 22px 12px 0;line-height:2}
+.steps li{background:none;padding:0;animation:none}
+.order{display:grid;gap:10px;margin-top:8px}
+.order input{padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:inherit;font:inherit}
+.pro code{padding:2px 8px;border-radius:6px;background:#0006;user-select:all}

@@ -42,6 +42,32 @@ def load_key():
     return key
 
 
+# Words that label a party instead of naming it. The list covers every side.
+LOADED = re.compile(
+    r"[\u0621-\u0652]*(?:ملي?ي?شيا|ميليشيا|متمرد|[إا]رهابي|مرتزق|كيزان|فلول|عصاب[ةا]|انقلابي|خونة|خائن)"
+    r"[\u0621-\u0652]*"
+)
+
+
+def add_loaded_words(result, text):
+    """The model sometimes misses obvious labels, so a fixed list catches them too."""
+    found = []
+    for word in LOADED.findall(text):
+        if word not in found:
+            found.append(word)
+    for word in found:
+        if not any(word in i["phrase"] for i in result["items"]):
+            result["items"].append({"phrase": word, "type": "loaded",
+                                    "reason": "وصف مشحون لطرف بدل تسميته (من قائمة الكلمات)"})
+    # If the rewrite kept the most common labels, replace them.
+    neutral = result.get("neutral_version") or text
+    neutral = re.sub(r"(?<![\u0621-\u0652])(?:مليشيا|ميليشيا|مليشيات|ميليشيات)(?=\s+الدعم السريع)",
+                     "قوات", neutral)
+    neutral = re.sub(r"(الدعم السريع)\s+(?:المتمردة|الإرهابية|الارهابية)", r"\1", neutral)
+    result["neutral_version"] = neutral
+    return result
+
+
 def analyse(text, key):
     response = requests.post(
         API_URL,
@@ -70,7 +96,7 @@ def analyse(text, key):
     # Nothing to fix: keep the original wording.
     if not result["items"]:
         result["neutral_version"] = text
-    return result
+    return add_loaded_words(result, text)
 
 
 # Edit this list to change which sources count as trusted.

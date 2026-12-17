@@ -86,7 +86,7 @@ async function run(path, show) {
   $("analyse").disabled = $("verify").disabled = true;
   try {
     const response = await fetch(path, {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})
+      method: "POST", headers: headers(), body: JSON.stringify({text})
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
@@ -101,3 +101,72 @@ async function run(path, show) {
 }
 $("analyse").onclick = () => run("/api/analyse", (data, text) => showAnalysis(text, data));
 $("verify").onclick = () => run("/api/verify", showCheck);
+
+// ---- Pro subscription (bank transfer, approved by hand) ----
+// The token lives in this browser only. Storage can be blocked (private windows), so every
+// access is wrapped and the page still works without it.
+function getToken() { try { return localStorage.getItem("proToken") || ""; } catch { return ""; } }
+function setToken(token) {
+  try { token ? localStorage.setItem("proToken", token) : localStorage.removeItem("proToken"); } catch {}
+}
+function headers() {
+  const h = {"Content-Type": "application/json"}, token = getToken();
+  if (token) h["X-Pro-Token"] = token;
+  return h;
+}
+function showError(message) { $("error").textContent = message; $("error").hidden = false; }
+
+function drawPro(me) {
+  const active = me.state === "active";
+  $("pro-on").hidden = !active;
+  $("renew-note").hidden = !me.renewing;
+  $("pro-pending").hidden = me.state !== "pending";
+  $("pro-rejected").hidden = me.state !== "rejected";
+  if (active) $("until").textContent = new Date(me.expires * 1000).toLocaleDateString("ar");
+  $("pay-title").textContent = active ? "جدد الاشتراك" : "اشترك بتحويل بنكي";
+  $("pay").hidden = me.state === "pending" || me.renewing;
+  $("token-show").textContent = getToken() || "ما عندك رمز لسه.";
+  $("limits").textContent = active
+    ? "Pro: لك 100 تحليل و50 عملية تحقق في اليوم."
+    : "نسخة تجريبية: لكل مستخدم 5 تحليلات و3 عمليات تحقق في اليوم تقريباً.";
+}
+
+async function refreshPro() {
+  try {
+    const me = await (await fetch("/api/me", {headers: headers()})).json();
+    if (getToken() && me.state === "none") setToken("");  // unknown token: forget it
+    if (!me.payments && !me.pro) return;  // payments not set up: keep the box hidden
+    const price = `${Number(me.price).toLocaleString("ar")} جنيه`;
+    $("price").textContent = $("price2").textContent = price;
+    $("days").textContent = me.days;
+    $("bank").textContent = me.bank;
+    $("account").textContent = me.account;
+    $("holder").textContent = me.holder;
+    $("pro").hidden = false;
+    drawPro(me);
+  } catch {}
+}
+
+$("order-form").onsubmit = async event => {
+  event.preventDefault();
+  $("error").hidden = true;
+  const button = event.target.querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/order", {method: "POST", headers: headers(), body: JSON.stringify({
+      name: $("o-name").value, contact: $("o-contact").value, reference: $("o-ref").value})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    setToken(data.token);
+    event.target.reset();
+    await refreshPro();
+  } catch (error) { showError(error.message); }
+  finally { button.disabled = false; }
+};
+$("token-save").onclick = async () => {
+  setToken($("token-input").value.trim());
+  $("token-input").value = "";
+  await refreshPro();
+  if (!getToken()) showError("الرمز دا ما معروف عندنا.");
+};
+refreshPro();

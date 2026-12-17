@@ -14,6 +14,36 @@ Live: https://neutral-lens.vercel.app
 
 The Vercel version is in `deploy/`. Add `GROQ_API_KEY` in Vercel and run `npx vercel --prod` from that folder.
 
+## Pro subscription (bank transfer)
+
+The Vercel version has a paid Pro plan: 100 analyses and 50 source checks a day for 30 days, paid by transfer to a Sudanese bank account (Faisal Islamic Bank by default).
+
+How it works:
+
+1. The visitor transfers the price, then enters their name, phone or email, and the transfer reference on the site. They get a Pro token at once, marked "pending".
+2. The owner checks the transfer in the bank app, then approves or rejects it on `/admin.html`.
+3. Approval gives 30 days of Pro. Paying again with the same token adds 30 more days. Each transfer reference can be used once.
+
+Terms and refund policy: `/terms.html`. Without the bank settings the Pro box stays hidden and the site works as before.
+
+Setup:
+
+1. **Upstash** (upstash.com) → create a free Redis database → copy its REST URL and REST token. It keeps orders, tokens and daily counts when Vercel restarts. Without it, orders are lost on every restart.
+2. **Vercel** → Project → Settings → Environment Variables, add:
+
+   | Name | Value |
+   | --- | --- |
+   | `BANK_ACCOUNT` | the account number |
+   | `BANK_ACCOUNT_NAME` | the account holder's name as the bank shows it |
+   | `BANK_NAME` | optional, defaults to بنك فيصل الإسلامي السوداني |
+   | `PRO_PRICE_SDG` | the price in Sudanese pounds, digits only, e.g. `15000` |
+   | `PRO_DAYS` | optional, defaults to `30` |
+   | `ADMIN_PASSWORD` | a long password for `/admin.html` (5 wrong tries lock it for 15 minutes) |
+   | `CONTACT` | an email or phone shown on the terms page for refunds |
+   | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | from step 1 |
+
+3. Redeploy: `npx vercel --prod` from `deploy/`.
+
 ## Limits
 
-The live site is a demo on a free API plan. Each visitor (by IP) gets about 5 analyses and 3 source checks per day. The counter is kept in memory, so it is best effort, not a strict guarantee.
+The live site is a demo on a free API plan. Each visitor (by IP) gets about 5 analyses and 3 source checks per day; Pro subscribers get 100 and 50. With Upstash set, the counters survive restarts; without it they are kept in memory and are best effort only.

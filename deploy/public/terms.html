@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الشروط | Neutral Lens</title>
+<link rel="stylesheet" href="style.css?v=4">
+<style>section p,section li{margin:8px 0}section ul{list-style:disc;margin-right:22px}section li{background:none;padding:0;animation:none}</style>
+</head>
+<body>
+<main>
+  <h1>الشروط وسياسة الاسترجاع</h1>
+  <section class="card">
+    <h2>الخدمة</h2>
+    <p>Neutral Lens أداة ذكاء اصطناعي بتحلل صياغة الأخبار وبتتحقق من المصادر. ممكن تغلط، وما بتغني عن مراجعة المصادر بنفسك.</p>
+    <h2>اشتراك Pro</h2>
+    <ul>
+      <li>السعر <b class="price">المكتوب في الصفحة الرئيسية</b> لكل <b class="days">30</b> يوم، بيندفع بتحويل بنكي.</li>
+      <li>الاشتراك بيتفعّل بعد ما نتأكد من التحويل، عادةً خلال 24 ساعة.</li>
+      <li>بيديك 100 تحليل و50 عملية تحقق في اليوم. الاستخدام الآلي أو إعادة بيع الخدمة ممنوعين.</li>
+      <li>ما في تجديد تلقائي. لما المدة تنتهي، بترجع للحد المجاني لحدي ما تجدد.</li>
+    </ul>
+    <h2>الاسترجاع</h2>
+    <ul>
+      <li>لو ما فعّلنا اشتراكك خلال 3 أيام من التحويل، بنرجّع ليك المبلغ كامل.</li>
+      <li>لو الخدمة وقفت أكتر من 3 أيام متتالية خلال اشتراكك، بنرجّع الجزء المقابل للأيام المتبقية.</li>
+      <li>الاسترجاع بيكون لنفس الحساب الحولت منه، خلال 7 أيام من طلبك.</li>
+    </ul>
+    <h2>بياناتك</h2>
+    <p>بنحفظ الاسم ووسيلة التواصل ورقم العملية بس، عشان نتأكد من الدفع ونتواصل معاك. ما بنشاركها مع أي جهة. النصوص البتحللها بتتبعت لمزوّد النموذج (Groq) عشان التحليل، وما بنحفظها.</p>
+    <h2>التواصل</h2>
+    <p id="contact">للاسترجاع أو أي سؤال، تواصل معانا عن طريق الصفحة الرئيسية.</p>
+    <p><a href="/">الرجوع للأداة</a></p>
+  </section>
+</main>
+<script>
+fetch("/api/me").then(r => r.json()).then(me => {
+  if (me.price) document.querySelector(".price").textContent = `${Number(me.price).toLocaleString("ar")} جنيه سوداني`;
+  if (me.days) document.querySelector(".days").textContent = me.days;
+  if (me.contact) document.getElementById("contact").textContent = `للاسترجاع أو أي سؤال: ${me.contact}`;
+}).catch(() => {});
+</script>
+</body>
+</html>

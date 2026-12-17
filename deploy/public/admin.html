@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>طلبات Pro | Neutral Lens</title>
+<link rel="stylesheet" href="style.css?v=4">
+<style>
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:8px;border-bottom:1px solid #ffffff22;text-align:right;vertical-align:top;overflow-wrap:anywhere}
+  td button{padding:6px 10px;margin:2px;font-size:.85rem;box-shadow:none}
+  .wrap{overflow-x:auto}
+  .pending{color:#fde68a}.approved{color:#86efac}.rejected{color:#fca5a5}
+  #login{display:flex;gap:10px;flex-wrap:wrap}
+  #login input{flex:2;min-width:180px;padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:inherit;font:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>طلبات Pro</h1>
+  <section class="card">
+    <p>راجعي كل تحويل في تطبيق البنك أول: نفس رقم العملية، ونفس المبلغ. بعد داك اضغطي "تأكيد".</p>
+    <form id="login">
+      <input id="password" type="password" placeholder="كلمة سر المشرف" autocomplete="current-password">
+      <button type="submit">دخول</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
+  </section>
+  <section class="card" id="list" hidden>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>الاسم</th><th>التواصل</th><th>رقم العملية</th><th>الحالة</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const names = {pending: "قيد المراجعة", approved: "مؤكد", rejected: "مرفوض"};
+let password = "";
+try { password = sessionStorage.getItem("adminPassword") || ""; } catch {}
+
+async function api(method, body) {
+  const response = await fetch("/api/admin", {method, body: body && JSON.stringify(body),
+    headers: {"Content-Type": "application/json", "X-Admin-Password": password}});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+function cell(text, className) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (className) td.className = className;
+  return td;
+}
+async function load() {
+  $("error").hidden = true;
+  try {
+    const {orders} = await api("GET");
+    try { sessionStorage.setItem("adminPassword", password); } catch {}
+    $("login").hidden = true;
+    $("list").hidden = false;
+    $("rows").replaceChildren(...orders.map(order => {
+      const tr = document.createElement("tr");
+      tr.append(cell(new Date(order.created * 1000).toLocaleString("ar")), cell(order.name),
+                cell(order.contact), cell(order.reference), cell(names[order.status], order.status));
+      const actions = document.createElement("td");
+      if (order.status === "pending") {
+        for (const [action, label] of [["approve", "تأكيد"], ["reject", "رفض"]]) {
+          const button = document.createElement("button");
+          button.textContent = label;
+          button.className = action === "reject" ? "ghost" : "";
+          button.onclick = async () => {
+            if (action === "reject" && !confirm("ترفضي الطلب دا؟")) return;
+            try { await api("POST", {order_id: order.id, action}); load(); }
+            catch (error) { $("error").textContent = error.message; $("error").hidden = false; }
+          };
+          actions.append(button);
+        }
+      }
+      tr.append(actions);
+      return tr;
+    }));
+    if (!orders.length) $("rows").replaceChildren(Object.assign(document.createElement("tr"),
+      {innerHTML: '<td colspan="6">ما في طلبات لسه.</td>'}));
+  } catch (error) {
+    try { sessionStorage.removeItem("adminPassword"); } catch {}
+    $("login").hidden = false;
+    $("error").textContent = error.message;
+    $("error").hidden = false;
+  }
+}
+$("login").onsubmit = event => { event.preventDefault(); password = $("password").value; load(); };
+if (password) load();
+</script>
+</body>
+</html>
