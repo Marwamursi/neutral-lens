@@ -48,6 +48,8 @@ Setup:
 
 `python tests/test_payments.py` checks the daily limits, bank orders and the admin page. Groq is faked, so it needs no keys.
 
+`python tests/test_core.py` checks that a bad reply from the model is tried again.
+
 ## Limits
 
 The live site is a demo on a free API plan. Each visitor (by IP) gets about 5 analyses and 3 source checks per day; Pro subscribers get 100 and 50. With Upstash set, the counters survive restarts; without it they are kept in memory and are best effort only.

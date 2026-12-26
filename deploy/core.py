@@ -68,23 +68,56 @@ def add_loaded_words(result, text):
     return result
 
 
+# The exact shape of the answer. Groq enforces it, so the reply is always valid JSON.
+SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["items", "neutral_version"],
+    "properties": {
+        "items": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["phrase", "type", "reason"],
+            "properties": {"phrase": {"type": "string"},
+                           "type": {"type": "string", "enum": list(TYPES)},
+                           "reason": {"type": "string"}}}},
+        "neutral_version": {"type": "string"},
+    },
+}
+
+
+def ask(text, key, tries=3):
+    """Ask the model for the analysis. An empty or broken reply is tried again;
+    a usage limit (429) or a refused key is not, because retrying cannot help."""
+    for left in reversed(range(tries)):
+        try:
+            response = requests.post(
+                API_URL,
+                headers={"Authorization": f"Bearer {key}"},
+                json={
+                    "model": MODEL,
+                    "temperature": 0,
+                    "reasoning_effort": "low",
+                    "response_format": {"type": "json_schema", "json_schema": {
+                        "name": "analysis", "strict": True, "schema": SCHEMA}},
+                    "messages": [
+                        {"role": "system", "content": PROMPT},
+                        {"role": "user", "content": text},
+                    ],
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            result = json.loads(response.json()["choices"][0]["message"]["content"])
+            if not str(result["neutral_version"]).strip():
+                raise ValueError("empty rewrite")
+            return result
+        except requests.HTTPError as error:
+            if not left or error.response.status_code in (401, 403, 413, 429):
+                raise
+        except (requests.ConnectionError, requests.Timeout, ValueError, KeyError, TypeError):
+            if not left:
+                raise
+
+
 def analyse(text, key):
-    response = requests.post(
-        API_URL,
-        headers={"Authorization": f"Bearer {key}"},
-        json={
-            "model": MODEL,
-            "temperature": 0,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": PROMPT},
-                {"role": "user", "content": text},
-            ],
-        },
-        timeout=60,
-    )
-    response.raise_for_status()
-    result = json.loads(response.json()["choices"][0]["message"]["content"])
+    result = ask(text, key)
     # Keep only phrases that really appear in the text.
     result["items"] = [
         i for i in result.get("items", [])
