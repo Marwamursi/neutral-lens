@@ -42,7 +42,7 @@ function element(tag, text, className) {
   return el;
 }
 
-const names = {loaded: "كلمة مشحونة", opinion: "رأي", unsourced: "بدون مصدر"};
+const names = {loaded: "كلمة مشحونة", opinion: "رأي", unsourced: "دون مصدر"};
 
 function showAnalysis(text, data) {
   const spans = [];
@@ -61,14 +61,14 @@ function showAnalysis(text, data) {
   $("marked").replaceChildren(...parts);
   const notes = data.items.map(i => element("li", `${names[i.type]}: ${i.phrase} — ${i.reason || ""}`));
   $("notes").replaceChildren(...(notes.length ? notes :
-    [element("li", "ما لقيت عبارات واضحة. دا ما بيضمن إن الخبر محايد.")]));
+    [element("li", "لم تُرصد عبارات منحازة واضحة، ولا يعني ذلك بالضرورة أن الخبر محايد.")]));
   $("neutral").textContent = data.neutral_version || "";
   $("result").hidden = false;
 }
 
 function showCheck(data) {
   $("answer").textContent = data.links.length ? data.answer :
-    "غير مؤكد: ما لقيت رابط من مصدر موثوق. دا ما معناه إن الخبر كذب.";
+    "غير مؤكد: لم يُعثر على رابط من مصدر موثوق، ولا يعني ذلك أن الخبر كاذب.";
   $("links").replaceChildren(...data.links.filter(u => /^https?:\/\//.test(u)).map(url => {
     const li = document.createElement("li"), a = element("a", url);
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.dir = "ltr";

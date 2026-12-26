@@ -27,7 +27,7 @@ Rules:
 TYPES = {
     "loaded": ("كلمة مشحونة", "#ffb3b3"),
     "opinion": ("رأي", "#ffe08a"),
-    "unsourced": ("بدون مصدر", "#b3d4ff"),
+    "unsourced": ("دون مصدر", "#b3d4ff"),
 }
 
 
@@ -58,7 +58,7 @@ def add_loaded_words(result, text):
     for word in found:
         if not any(word in i["phrase"] for i in result["items"]):
             result["items"].append({"phrase": word, "type": "loaded",
-                                    "reason": "وصف مشحون لطرف بدل تسميته (من قائمة الكلمات)"})
+                                    "reason": "وصف مشحون لأحد الأطراف بدلاً من تسميته (من قائمة الكلمات)"})
     # If the rewrite kept the most common labels, replace them.
     neutral = result.get("neutral_version") or text
     neutral = re.sub(r"(?<![\u0621-\u0652])(?:مليشيا|ميليشيا|مليشيات|ميليشيات)(?=\s+الدعم السريع)",
@@ -159,9 +159,9 @@ def verify(claim, key):
     # One website is weak evidence: warn the reader.
     sites = {(urlparse(u).hostname or "").removeprefix("www.") for u in links if is_trusted(u)}
     if links and not sites:
-        answer = "غير مؤكد: دا إعلان طرف في الحرب، وما لقيت تأكيد مستقل."
+        answer = "غير مؤكد: هذا إعلان صادر عن أحد أطراف الحرب، ولم يُعثر على تأكيد مستقل."
     elif any(is_official(u) for u in links):
-        answer = "ملاحظة: روابط أطراف الحرب تمثل موقفها، ما تأكيد مستقل.\n" + answer
+        answer = "ملاحظة: روابط أطراف الحرب تمثل مواقفها، ولا تُعد تأكيداً مستقلاً.\n" + answer
     if len(sites) == 1:
         answer = "تنبيه: الحكم مبني على موقع واحد فقط.\n" + answer
     return answer, links

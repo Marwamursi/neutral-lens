@@ -20,9 +20,9 @@
 <main>
   <h1>طلبات Pro</h1>
   <section class="card">
-    <p>راجعي كل تحويل في تطبيق البنك أول: نفس رقم العملية، ونفس المبلغ. بعد داك اضغطي "تأكيد".</p>
+    <p>يرجى مراجعة كل تحويل في تطبيق البنك أولاً، والتأكد من تطابق رقم العملية والمبلغ، ثم الضغط على "تأكيد".</p>
     <form id="login">
-      <input id="password" type="password" placeholder="كلمة سر المشرف" autocomplete="current-password">
+      <input id="password" type="password" placeholder="كلمة مرور المشرف" autocomplete="current-password">
       <button type="submit">دخول</button>
     </form>
     <p id="error" role="alert" hidden></p>
@@ -73,7 +73,7 @@ async function load() {
           button.textContent = label;
           button.className = action === "reject" ? "ghost" : "";
           button.onclick = async () => {
-            if (action === "reject" && !confirm("ترفضي الطلب دا؟")) return;
+            if (action === "reject" && !confirm("هل تريد رفض هذا الطلب؟")) return;
             try { await api("POST", {order_id: order.id, action}); load(); }
             catch (error) { $("error").textContent = error.message; $("error").hidden = false; }
           };
@@ -84,7 +84,7 @@ async function load() {
       return tr;
     }));
     if (!orders.length) $("rows").replaceChildren(Object.assign(document.createElement("tr"),
-      {innerHTML: '<td colspan="6">ما في طلبات لسه.</td>'}));
+      {innerHTML: '<td colspan="6">لا توجد طلبات حتى الآن.</td>'}));
   } catch (error) {
     try { sessionStorage.removeItem("adminPassword"); } catch {}
     $("login").hidden = false;

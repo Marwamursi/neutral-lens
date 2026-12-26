@@ -33,7 +33,7 @@ def run(request, action, name, limit=5, pro_limit=100):
         return reply(request, 400, {"error": "طلب غير صالح"})
     key = core.load_key()
     if not key:
-        return reply(request, 500, {"error": "الخدمة ما مجهزة"})
+        return reply(request, 500, {"error": "الخدمة غير مهيأة حالياً."})
 
     # A pending, expired or unknown token simply gets the free limits.
     token = pro_token(request)
@@ -45,16 +45,16 @@ def run(request, action, name, limit=5, pro_limit=100):
     visitor = f"{name}:{visitor}"
 
     if not take(visitor, limit):
-        extra = "" if limit == pro_limit else " اشترك في Pro عشان حد أعلى."
-        return reply(request, 429, {"error": f"وصلت حدك اليومي ({limit} طلبات). جرب بكرة.{extra}"})
+        extra = "" if limit == pro_limit else " يمكنك الاشتراك في Pro للحصول على حد أعلى."
+        return reply(request, 429, {"error": f"لقد بلغت الحد اليومي المسموح ({limit}). يرجى المحاولة غداً.{extra}"})
     try:
         return reply(request, 200, action(text, key))
     except Exception as error:  # details go to the server log, not to visitors
         print(repr(error))
         give_back(visitor)  # a failed request does not count
         if getattr(getattr(error, "response", None), "status_code", None) == 429:
-            return reply(request, 429, {"error": "وصلنا حد الاستخدام العام. انتظر دقيقة وجرب تاني."})
-        return reply(request, 502, {"error": "حصل خطأ أو وصلنا حد الاستخدام. جرب بعد شوية."})
+            return reply(request, 429, {"error": "بلغت الخدمة حد الاستخدام العام. يرجى الانتظار دقيقة ثم المحاولة مجدداً."})
+        return reply(request, 502, {"error": "حدث خطأ أو بلغت الخدمة حد الاستخدام. يرجى المحاولة بعد قليل."})
 
 
 class handler(BaseHTTPRequestHandler):

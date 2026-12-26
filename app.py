@@ -29,7 +29,7 @@ Rules:
 TYPES = {
     "loaded": ("كلمة مشحونة", "#ffb3b3"),
     "opinion": ("رأي", "#ffe08a"),
-    "unsourced": ("بدون مصدر", "#b3d4ff"),
+    "unsourced": ("دون مصدر", "#b3d4ff"),
 }
 
 
@@ -140,27 +140,27 @@ def highlight(text, items):
 
 st.set_page_config(page_title="Neutral Lens", page_icon="🔍")
 st.title("🔍 العدسة المحايدة | Neutral Lens")
-st.caption("تحلل صياغة الخبر، وما بتحكم هو صح ولا كذب. الأداة ممكن تغلط.")
+st.caption("أداة لتحليل صياغة الخبر، ولا تحكم على صحته، وقد تخطئ.")
 
-text = st.text_area("ألصق الخبر هنا", height=180, max_chars=4000)
+text = st.text_area("الصق نص الخبر هنا", height=180, max_chars=4000)
 
 if st.button("حلّل", type="primary"):
     key = load_key()
     if not text.strip():
-        st.warning("ألصق خبر أول.")
+        st.warning("يرجى لصق نص الخبر أولاً.")
     elif not key:
-        st.error("ضيف GROQ_API_KEY في ملف .env")
+        st.error("أضف GROQ_API_KEY إلى ملف .env")
     else:
         try:
-            with st.spinner("جاري التحليل..."):
+            with st.spinner("جارٍ التحليل..."):
                 result = analyse(text, key)
         except (requests.RequestException, ValueError, KeyError) as error:
-            st.error(f"حصل خطأ: {error}")
+            st.error(f"حدث خطأ: {error}")
         else:
             st.markdown(highlight(text, result["items"]), unsafe_allow_html=True)
             st.subheader("الملاحظات")
             if not result["items"]:
-                st.info("ما لقيت عبارات واضحة. دا ما بيضمن إن الخبر محايد.")
+                st.info("لم تُرصد عبارات منحازة واضحة، ولا يعني ذلك بالضرورة أن الخبر محايد.")
             for item in result["items"]:
                 st.write(f"**{TYPES[item['type']][0]}:** {item['phrase']}")
                 st.write(item.get("reason", ""))
@@ -171,20 +171,20 @@ st.divider()
 if st.button("تحقق من المصادر"):
     key = load_key()
     if not text.strip():
-        st.warning("ألصق خبر أول.")
+        st.warning("يرجى لصق نص الخبر أولاً.")
     elif not key:
-        st.error("ضيف GROQ_API_KEY في ملف .env")
+        st.error("أضف GROQ_API_KEY إلى ملف .env")
     else:
         try:
-            with st.spinner("جاري البحث..."):
+            with st.spinner("جارٍ البحث..."):
                 answer, links = verify(text, key)
         except (requests.RequestException, ValueError, KeyError) as error:
-            st.error(f"حصل خطأ: {error}")
+            st.error(f"حدث خطأ: {error}")
         else:
             if not links:
-                st.warning("غير مؤكد: ما لقيت رابط من مصدر موثوق. دا ما معناه إن الخبر كذب.")
+                st.warning("غير مؤكد: لم يُعثر على رابط من مصدر موثوق، ولا يعني ذلك أن الخبر كاذب.")
             else:
                 st.write(answer)
-                st.subheader("افتح المصادر وتأكد بنفسك")
+                st.subheader("افتح المصادر وتحقق منها بنفسك")
                 for url in links:
                     st.write(url)

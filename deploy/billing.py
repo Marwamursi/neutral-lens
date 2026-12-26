@@ -54,11 +54,11 @@ def order(name, contact, reference, token=None):
     """Save a transfer for the owner to check. Returns (token, error)."""
     name, contact, reference = clean(name, 80), clean(contact, 80), clean(reference, 40)
     if len(name) < 2 or len(contact) < 5 or not re.fullmatch(r"[A-Za-z0-9\-]{4,40}", reference):
-        return None, "اكتب اسمك، ورقم تلفونك أو إيميلك، ورقم العملية زي ما ظاهر في الإشعار."
+        return None, "يرجى إدخال الاسم، ورقم الهاتف أو البريد الإلكتروني، ورقم العملية كما يظهر في إشعار التحويل."
     # One transfer reference can only be used once.
     ref_key = f"ref:{reference.upper()}"
     if store.get(ref_key):
-        return None, "رقم العملية دا اتسجل قبل كدا."
+        return None, "رقم العملية هذا مسجل مسبقاً."
     record = _record(token) if token else None
     if not record:  # a new subscriber; a known token renews instead
         token = "nl_" + secrets.token_urlsafe(24)

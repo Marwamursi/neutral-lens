@@ -36,9 +36,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {"error": "طلب غير صالح"})
         key = core.load_key()
         if not text:
-            return self.reply(400, {"error": "ألصق خبر أول."})
+            return self.reply(400, {"error": "يرجى لصق نص الخبر أولاً."})
         if not key:
-            return self.reply(500, {"error": "ضيف GROQ_API_KEY في ملف .env"})
+            return self.reply(500, {"error": "أضف GROQ_API_KEY إلى ملف .env"})
         try:
             if self.path == "/api/analyse":
                 return self.reply(200, core.analyse(text, key))
@@ -46,7 +46,7 @@ class Handler(SimpleHTTPRequestHandler):
                 answer, links = core.verify(text, key)
                 return self.reply(200, {"answer": answer, "links": links})
         except (requests.RequestException, ValueError, KeyError) as error:
-            return self.reply(502, {"error": f"حصل خطأ: {error}"})
+            return self.reply(502, {"error": f"حدث خطأ: {error}"})
         return self.reply(404, {"error": "not found"})
 
 

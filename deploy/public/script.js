@@ -42,7 +42,7 @@ function element(tag, text, className) {
   return el;
 }
 
-const names = {loaded: "كلمة مشحونة", opinion: "رأي", unsourced: "بدون مصدر"};
+const names = {loaded: "كلمة مشحونة", opinion: "رأي", unsourced: "دون مصدر"};
 
 function showAnalysis(text, data) {
   const spans = [];
@@ -61,14 +61,14 @@ function showAnalysis(text, data) {
   $("marked").replaceChildren(...parts);
   const notes = data.items.map(i => element("li", `${names[i.type]}: ${i.phrase} — ${i.reason || ""}`));
   $("notes").replaceChildren(...(notes.length ? notes :
-    [element("li", "ما لقيت عبارات واضحة. دا ما بيضمن إن الخبر محايد.")]));
+    [element("li", "لم تُرصد عبارات منحازة واضحة، ولا يعني ذلك بالضرورة أن الخبر محايد.")]));
   $("neutral").textContent = data.neutral_version || "";
   $("result").hidden = false;
 }
 
 function showCheck(data) {
   $("answer").textContent = data.links.length ? data.answer :
-    "غير مؤكد: ما لقيت رابط من مصدر موثوق. دا ما معناه إن الخبر كذب.";
+    "غير مؤكد: لم يُعثر على رابط من مصدر موثوق، ولا يعني ذلك أن الخبر كاذب.";
   $("links").replaceChildren(...data.links.filter(u => /^https?:\/\//.test(u)).map(url => {
     const li = document.createElement("li"), a = element("a", url);
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.dir = "ltr";
@@ -123,12 +123,12 @@ function drawPro(me) {
   $("pro-pending").hidden = me.state !== "pending";
   $("pro-rejected").hidden = me.state !== "rejected";
   if (active) $("until").textContent = new Date(me.expires * 1000).toLocaleDateString("ar");
-  $("pay-title").textContent = active ? "جدد الاشتراك" : "اشترك بتحويل بنكي";
+  $("pay-title").textContent = active ? "تجديد الاشتراك" : "الاشتراك بتحويل بنكي";
   $("pay").hidden = me.state === "pending" || me.renewing;
-  $("token-show").textContent = getToken() || "ما عندك رمز لسه.";
+  $("token-show").textContent = getToken() || "لا يوجد رمز حتى الآن.";
   $("limits").textContent = active
-    ? "Pro: لك 100 تحليل و50 عملية تحقق في اليوم."
-    : "نسخة تجريبية: لكل مستخدم 5 تحليلات و3 عمليات تحقق في اليوم تقريباً.";
+    ? "Pro: يتيح لك 100 تحليل و50 عملية تحقق يومياً."
+    : "نسخة تجريبية: لكل مستخدم نحو 5 تحليلات و3 عمليات تحقق يومياً.";
 }
 
 async function refreshPro() {
@@ -167,6 +167,6 @@ $("token-save").onclick = async () => {
   setToken($("token-input").value.trim());
   $("token-input").value = "";
   await refreshPro();
-  if (!getToken()) showError("الرمز دا ما معروف عندنا.");
+  if (!getToken()) showError("هذا الرمز غير صحيح.");
 };
 refreshPro();
