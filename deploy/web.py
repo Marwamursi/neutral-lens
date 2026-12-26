@@ -1,5 +1,6 @@
 """Helpers shared by the functions in api/."""
 import json
+import os
 
 
 def reply(request, status, data):
@@ -32,6 +33,13 @@ def read_json(request, limit=40000):
     return data if isinstance(data, dict) else None
 
 
-
 def pro_token(request):
     return (request.headers.get("X-Pro-Token") or "").strip()
+
+
+def site(request):
+    """Where Stripe should send the visitor back. SITE_URL wins when set."""
+    if os.getenv("SITE_URL"):
+        return os.getenv("SITE_URL").rstrip("/")
+    proto = request.headers.get("x-forwarded-proto", "https")
+    return f"{proto}://{request.headers.get('Host')}"

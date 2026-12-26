@@ -1,6 +1,6 @@
-"""Neutral Lens Pro, paid by bank transfer (Faisal Islamic Bank, or any bank set in Vercel).
+"""Neutral Lens Pro, paid by bank transfer or by card (Stripe, second half of this file).
 
-Flow: the visitor transfers the price, then sends the transfer reference with /api/order.
+Bank transfer: the visitor transfers the price, then sends the transfer reference with /api/order.
 They get a Pro token at once, but it stays "pending" until the owner checks the transfer
 in the bank app and approves the order on /admin.html. Approval gives PRO_DAYS of Pro;
 paying again with the same token adds the days on top.
@@ -13,6 +13,8 @@ import os
 import re
 import secrets
 import time
+
+import requests
 
 import store
 
@@ -27,6 +29,7 @@ def settings():
         "price": os.getenv("PRO_PRICE_SDG", ""),
         "days": int(os.getenv("PRO_DAYS", "30")),
         "contact": os.getenv("CONTACT", ""),
+        "card_price": os.getenv("CARD_PRICE_LABEL", "5 دولار في الشهر"),
     }
 
 
@@ -83,10 +86,11 @@ def status(token):
     now, expires = time.time(), record.get("expires", 0)
     last = json.loads(store.get(f"order:{record.get('order')}") or "{}")
     state = "active" if expires > now else last.get("status", "none")
-    if state == "approved":  # approved before, but the days have run out
-        state = "expired"
+    if state == "approved" or (state == "none" and record.get("subscription")):
+        state = "expired"  # paid before (bank or card), but the time has run out
     return {"pro": expires > now, "state": state, "expires": expires,
-            "renewing": expires > now and last.get("status") == "pending"}
+            "renewing": expires > now and last.get("status") == "pending",
+            "card": bool(record.get("customer"))}
 
 
 def account(token):
@@ -130,3 +134,105 @@ def decide(order_id, approve):
         store.set(key, json.dumps(record))
     store.set(f"order:{order_id}", json.dumps(item, ensure_ascii=False))
     return True
+
+
+# ---- Card payments with Stripe (a monthly subscription that renews by itself) ----
+# Stripe does not accept sellers from Sudan, so this runs in test mode (sk_test_ keys):
+# the checkout looks and works like a real one, but only Stripe's test cards are charged.
+# Switching to live is only a matter of live keys from a supported country.
+
+STRIPE_API = "https://api.stripe.com/v1"
+
+
+def stripe_enabled():
+    return bool(os.getenv("STRIPE_SECRET_KEY") and os.getenv("STRIPE_PRICE_ID"))
+
+
+def stripe_test_mode():
+    return os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_")
+
+
+def stripe(method, path, data=None):
+    response = requests.request(method, f"{STRIPE_API}/{path}", data=data,
+                                auth=(os.getenv("STRIPE_SECRET_KEY", ""), ""), timeout=20)
+    response.raise_for_status()
+    return response.json()
+
+
+def period_end(subscription):
+    """When the paid month ends. Newer Stripe API versions keep it on the item."""
+    items = (subscription.get("items") or {}).get("data") or [{}]
+    return int(subscription.get("current_period_end") or items[0].get("current_period_end") or 0)
+
+
+def checkout(site):
+    """Start Stripe's hosted card page for the Pro plan. Returns its URL."""
+    session = stripe("POST", "checkout/sessions", {
+        "mode": "subscription",
+        "line_items[0][price]": os.getenv("STRIPE_PRICE_ID"),
+        "line_items[0][quantity]": 1,
+        "success_url": f"{site}/?session_id={{CHECKOUT_SESSION_ID}}",
+        "cancel_url": f"{site}/",
+    })
+    return session["url"]
+
+
+def claim(session_id):
+    """Swap a paid Checkout session for a Pro token. Asking twice gives a new token and
+    switches the old one off, so a leaked return link cannot be reused quietly."""
+    if not re.fullmatch(r"cs_[A-Za-z0-9_]{10,200}", session_id or ""):
+        return None
+    session = stripe("GET", f"checkout/sessions/{session_id}?expand[]=subscription")
+    subscription = session.get("subscription") or {}  # a cancelled one must not give Pro again
+    if (session.get("mode") != "subscription" or session.get("status") != "complete"
+            or session.get("payment_status") not in ("paid", "no_payment_required")
+            or subscription.get("status") not in ("active", "trialing")):
+        return None
+    old = store.get(f"session:{session_id}")
+    if old:
+        store.set(f"token:{old}", json.dumps({"expires": 0, "revoked": True}))
+    token = "nl_" + secrets.token_urlsafe(24)
+    store.set(f"token:{digest(token)}", json.dumps({
+        "expires": period_end(subscription), "subscription": subscription["id"],
+        "customer": session.get("customer")}))
+    store.set(f"session:{session_id}", digest(token))
+    store.set(f"stripe-sub:{subscription['id']}", digest(token))
+    return token
+
+
+def portal(token, site):
+    """Stripe's page where a card subscriber cancels or changes their card."""
+    record = _record(token)
+    if not record or not record.get("customer"):
+        return None
+    return stripe("POST", "billing_portal/sessions",
+                  {"customer": record["customer"], "return_url": f"{site}/"})["url"]
+
+
+def verify_signature(payload, header, tolerance=300):
+    """Check Stripe's Stripe-Signature header (HMAC-SHA256 of "timestamp.payload")."""
+    secret = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+    parts = [p.split("=", 1) for p in (header or "").split(",") if "=" in p]
+    stamp = next((v for k, v in parts if k == "t"), "")
+    signatures = [v for k, v in parts if k == "v1"]
+    if not secret or not stamp.isdigit() or abs(time.time() - int(stamp)) > tolerance:
+        return False
+    expected = hmac.new(secret.encode(), f"{stamp}.".encode() + payload, hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(expected, s) for s in signatures)
+
+
+def handle_event(event):
+    """Keep the token's end date in step with Stripe: renewals extend it, cancellation ends it."""
+    if not event.get("type", "").startswith("customer.subscription."):
+        return
+    subscription = event["data"]["object"]
+    token_hash = store.get(f"stripe-sub:{subscription['id']}")
+    if not token_hash:
+        return  # paid but not claimed yet; claim reads the dates from Stripe itself
+    key = f"token:{token_hash}"
+    record = json.loads(store.get(key) or "{}")
+    if record.get("revoked"):
+        return
+    ended = event["type"] == "customer.subscription.deleted" or subscription.get("status") not in ("active", "trialing")
+    record["expires"] = int(time.time()) if ended else period_end(subscription)
+    store.set(key, json.dumps(record))

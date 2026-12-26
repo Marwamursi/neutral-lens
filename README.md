@@ -14,11 +14,14 @@ Live: https://neutral-lens.vercel.app
 
 The Vercel version is in `deploy/`. Add `GROQ_API_KEY` in Vercel and run `npx vercel --prod` from that folder.
 
-## Pro subscription (bank transfer)
+## Pro subscription
 
-The Vercel version has a paid Pro plan: 100 analyses and 50 source checks a day for 30 days, paid by transfer to a Sudanese bank account (Faisal Islamic Bank by default).
+The Vercel version has a paid Pro plan: 100 analyses and 50 source checks a day. Visitors pay one of two ways:
 
-How it works:
+- **Card (Stripe):** a monthly subscription that renews and confirms itself. Stripe does not accept sellers from Sudan, so it runs in test mode; going live only needs live keys from a supported country.
+- **Bank transfer:** real money to a Sudanese bank account (Faisal Islamic Bank by default), confirmed by hand.
+
+Bank transfer, step by step:
 
 1. The visitor transfers the price, then enters their name, phone or email, and the transfer reference on the site. They get a Pro token at once, marked "pending".
 2. The owner checks the transfer in the bank app, then approves or rejects it on `/admin.html`.
@@ -43,6 +46,20 @@ Setup:
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | from step 1 |
 
 3. Redeploy: `npx vercel --prod` from `deploy/`.
+
+Card payments (Stripe, test mode):
+
+1. **Stripe** (dashboard.stripe.com): sign up and stay in *Test mode* / a sandbox. Don't activate the account with details that are not yours.
+   - Product catalogue → add product "Neutral Lens Pro", recurring price $5/month → copy the price id (`price_...`).
+   - Developers → API keys → copy the secret key (`sk_test_...`).
+   - Developers → Webhooks → add endpoint `https://neutral-lens.vercel.app/api/webhook` with the events `customer.subscription.updated` and `customer.subscription.deleted` → copy the signing secret (`whsec_...`).
+   - Settings → Billing → Customer portal → activate it (used by the "إدارة الاشتراك" button).
+2. **Vercel** → add `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL=https://neutral-lens.vercel.app`, and optionally `CARD_PRICE_LABEL` (default "5 دولار في الشهر").
+3. Redeploy, then pay with the test card `4242 4242 4242 4242`, any future date, any CVC.
+
+## Tests
+
+`python tests/test_payments.py` checks limits, bank orders, the admin page and the card flow. Stripe and Groq are faked, so it needs no keys.
 
 ## Limits
 

@@ -11,8 +11,10 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         """What the page needs to draw the Pro box: bank details and this visitor's state."""
         s = billing.settings()
-        data = {"payments": billing.enabled(), "contact": s["contact"], **billing.status(pro_token(self))}
-        if data["payments"]:
+        data = {"payments": billing.enabled() or billing.stripe_enabled(), "contact": s["contact"],
+                "bank_on": billing.enabled(), "card_on": billing.stripe_enabled(),
+                "test_mode": billing.stripe_test_mode(), "card_price": s["card_price"], **billing.status(pro_token(self))}
+        if data["bank_on"]:
             data.update(bank=s["bank"], account=s["account"], holder=s["holder"],
                         price=s["price"], days=s["days"])
         reply(self, 200, data)

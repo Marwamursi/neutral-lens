@@ -62,3 +62,5 @@ a{color:#6ee7ff}
 .order{display:grid;gap:10px;margin-top:8px}
 .order input{padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:inherit;font:inherit}
 .pro code{padding:2px 8px;border-radius:6px;background:#0006;user-select:all}
+.pro details+details{margin-top:10px}
+#card-pay,#manage{width:100%;margin-top:6px}

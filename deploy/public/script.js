@@ -102,7 +102,7 @@ async function run(path, show) {
 $("analyse").onclick = () => run("/api/analyse", (data, text) => showAnalysis(text, data));
 $("verify").onclick = () => run("/api/verify", showCheck);
 
-// ---- Pro subscription (bank transfer, approved by hand) ----
+// ---- Pro subscription (card through Stripe, or bank transfer approved by hand) ----
 // The token lives in this browser only. Storage can be blocked (private windows), so every
 // access is wrapped and the page still works without it.
 function getToken() { try { return localStorage.getItem("proToken") || ""; } catch { return ""; } }
@@ -123,8 +123,9 @@ function drawPro(me) {
   $("pro-pending").hidden = me.state !== "pending";
   $("pro-rejected").hidden = me.state !== "rejected";
   if (active) $("until").textContent = new Date(me.expires * 1000).toLocaleDateString("ar");
-  $("pay-title").textContent = active ? "جدد الاشتراك" : "اشترك بتحويل بنكي";
-  $("pay").hidden = me.state === "pending" || me.renewing;
+  $("manage").hidden = !(active && me.card);
+  $("card").hidden = !me.card_on || active || me.state === "pending";
+  $("pay").hidden = !me.bank_on || me.state === "pending" || me.renewing || (active && me.card);
   $("token-show").textContent = getToken() || "ما عندك رمز لسه.";
   $("limits").textContent = active
     ? "Pro: لك 100 تحليل و50 عملية تحقق في اليوم."
@@ -136,12 +137,16 @@ async function refreshPro() {
     const me = await (await fetch("/api/me", {headers: headers()})).json();
     if (getToken() && me.state === "none") setToken("");  // unknown token: forget it
     if (!me.payments && !me.pro) return;  // payments not set up: keep the box hidden
-    const price = `${Number(me.price).toLocaleString("ar")} جنيه`;
-    $("price").textContent = $("price2").textContent = price;
-    $("days").textContent = me.days;
-    $("bank").textContent = me.bank;
-    $("account").textContent = me.account;
-    $("holder").textContent = me.holder;
+    if (me.bank_on) {
+      const price = `${Number(me.price).toLocaleString("ar")} جنيه`;
+      $("price").textContent = $("price2").textContent = price;
+      $("days").textContent = me.days;
+      $("bank").textContent = me.bank;
+      $("account").textContent = me.account;
+      $("holder").textContent = me.holder;
+    }
+    $("card-price").textContent = me.card_price;
+    $("card-test").hidden = !me.test_mode;
     $("pro").hidden = false;
     drawPro(me);
   } catch {}
@@ -169,4 +174,34 @@ $("token-save").onclick = async () => {
   await refreshPro();
   if (!getToken()) showError("الرمز دا ما معروف عندنا.");
 };
-refreshPro();
+async function post(path) {
+  const response = await fetch(path, {method: "POST", headers: headers(), body: "{}"});
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+$("card-pay").onclick = async () => {
+  $("card-pay").disabled = true;
+  try { location.href = (await post("/api/checkout")).url; }
+  catch (error) { showError(error.message); $("card-pay").disabled = false; }
+};
+$("manage").onclick = async () => {
+  try { location.href = (await post("/api/portal")).url; } catch (error) { showError(error.message); }
+};
+
+async function startPro() {
+  // Back from Stripe with ?session_id=...: swap it for a Pro token.
+  const session = new URLSearchParams(location.search).get("session_id");
+  if (session) {
+    history.replaceState(null, "", location.pathname);
+    try {
+      const response = await fetch("/api/claim", {method: "POST", headers: headers(),
+        body: JSON.stringify({session_id: session})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setToken(data.token);
+    } catch (error) { showError(error.message); }
+  }
+  await refreshPro();
+}
+startPro();
