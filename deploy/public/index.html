@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neutral Lens | العدسة المحايدة</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -31,25 +31,17 @@
 
   <section id="pro" class="card pro" hidden>
     <h2>Neutral Lens Pro</h2>
-    <p>100 تحليل و50 عملية تحقق في اليوم، لغرف الأخبار والمنظمات.</p>
+    <p>100 تحليل و50 عملية تحقق في اليوم، لغرف الأخبار والمنظمات. <b id="price"></b> لكل <span id="days"></span> يوم.</p>
 
     <div id="pro-on" hidden>
       <p class="ok">اشتراكك شغال لحدي <b id="until"></b>.</p>
       <p id="renew-note" class="hint" hidden>طلب التجديد بتاعك قيد المراجعة.</p>
-      <button id="manage" class="ghost" type="button" hidden>إدارة الاشتراك (إلغاء أو تغيير البطاقة)</button>
     </div>
     <p id="pro-pending" class="hint" hidden>استلمنا طلبك وبنراجع التحويل. حنفعّل اشتراكك خلال 24 ساعة، وما محتاج تعمل حاجة تانية.</p>
     <p id="pro-rejected" class="bad" hidden>ما لقينا التحويل دا. لو حولت فعلاً، اتأكد من رقم العملية وأرسل الطلب تاني أو تواصل معانا.</p>
 
-    <details id="card" open hidden>
-      <summary>ادفع بالبطاقة: <b id="card-price"></b></summary>
-      <p class="hint">Visa وMastercard عن طريق Stripe. الاشتراك بيتجدد كل شهر براه، وتقدر تلغيه في أي وقت.</p>
-      <button id="card-pay" type="button">ادفع بالبطاقة</button>
-      <p id="card-test" class="hint" hidden>وضع تجريبي، ما بيتخصم منك أي مبلغ حقيقي: استخدم البطاقة <code dir="ltr">4242 4242 4242 4242</code>، وأي تاريخ قدام، وأي 3 أرقام.</p>
-    </details>
-
-    <details id="pay" hidden>
-      <summary id="pay-title">ادفع بتحويل بنكي: <b id="price"></b> لكل <span id="days"></span> يوم</summary>
+    <details id="pay">
+      <summary id="pay-title">اشترك بتحويل بنكي</summary>
       <ol class="steps">
         <li>حوّل <b id="price2"></b> إلى <b id="bank"></b><br>
           رقم الحساب: <code id="account" dir="ltr"></code><br>
@@ -95,6 +87,6 @@
     <ul id="links"></ul>
   </section>
 </main>
-<script src="script.js?v=6"></script>
+<script src="script.js?v=4"></script>
 </body>
 </html>
