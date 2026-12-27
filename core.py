@@ -65,8 +65,8 @@ def add_loaded_words(result, text):
                                     "reason": "وصف مشحون لأحد الأطراف بدلاً من تسميته (من قائمة الكلمات)"})
     # If the rewrite kept the most common labels, replace them.
     neutral = result.get("neutral_version") or text
-    neutral = re.sub(r"(?<![\u0621-\u0652])(?:مليشيا|ميليشيا|مليشيات|ميليشيات)(?=\s+الدعم السريع)",
-                     "قوات", neutral)
+    neutral = re.sub(r"(?<![\u0621-\u0652])([وفبكل]?)(?:مليشيا|ميليشيا|مليشيات|ميليشيات)(?=\s+الدعم السريع)",
+                     r"\1قوات", neutral)
     neutral = re.sub(r"(الدعم السريع)\s+(?:المتمردة|الإرهابية|الارهابية)", r"\1", neutral)
     neutral = re.sub(r"(?<![\u0621-\u0652])([وفبك]?)جيش\s+(?:الفلول|الكيزان)", r"\1الجيش", neutral)
     neutral = re.sub(r"(?<![\u0621-\u0652])لجيش\s+(?:الفلول|الكيزان)", "للجيش", neutral)

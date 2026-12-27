@@ -64,6 +64,11 @@ check("usage limit: not tried again", error.response.status_code == 429 and call
 kept = "هاجم جيش الفلول مواقع مليشيا الدعم السريع."
 fixed = core.add_loaded_words({"items": [], "neutral_version": kept}, kept)["neutral_version"]
 check("labels for both sides are replaced", fixed == "هاجم الجيش مواقع قوات الدعم السريع.")
+for before, after in (("واصل جيش الفلول ومليشيا الدعم السريع القتال.", "واصل الجيش وقوات الدعم السريع القتال."),
+                      ("واصلت مليشيا الدعم السريع وجيش الكيزان القتال.", "واصلت قوات الدعم السريع والجيش القتال."),
+                      ("تبع لمليشيا الدعم السريع ولم يتبع لجيش الفلول.", "تبع لقوات الدعم السريع ولم يتبع للجيش.")):
+    fixed = core.add_loaded_words({"items": [], "neutral_version": before}, before)["neutral_version"]
+    check("labels with a joined prefix are replaced for both sides", fixed == after)
 # Source check: only pages the search tool opened may be shown
 def opened(step, url, content="x" * 400):
     return {"index": step, "name": "browser.open", "type": "browser.open",
