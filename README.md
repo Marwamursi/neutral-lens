@@ -48,7 +48,7 @@ Setup:
 
 `python tests/test_payments.py` checks the daily limits, bank orders and the admin page. Groq is faked, so it needs no keys.
 
-`python tests/test_core.py` checks that a bad reply from the model is tried again.
+`python tests/test_core.py` checks that a bad reply from the model is tried again, and that only source links the search tool really opened are shown.
 
 ## Limits
 

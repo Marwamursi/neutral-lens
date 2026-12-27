@@ -1,4 +1,5 @@
-"""Checks that a bad model reply is tried again. Groq is faked. Run: python tests/test_core.py"""
+"""Checks retries, and that only sources really opened are shown. Groq is faked. Run: python tests/test_core.py"""
+import io
 import json
 import sys
 from pathlib import Path
@@ -59,6 +60,43 @@ error, calls = attempt(reply(400), reply(400), reply(400))
 check("gives up after 3 tries", isinstance(error, requests.HTTPError) and calls == 3)
 error, calls = attempt(reply(429))
 check("usage limit: not tried again", error.response.status_code == 429 and calls == 1)
+# Source check: only pages the search tool opened may be shown
+def opened(step, url, content="x" * 400):
+    return {"index": step, "name": "browser.open", "type": "browser.open",
+            "search_results": {"results": [{"url": url, "content": content}]}}
+
+
+BBC, UN = "https://www.bbc.com/arabic/middleeast-1", "https://news.un.org/ar/story/2"
+GONE, BLOCKED = "https://www.aljazeera.net/news/gone", "https://www.reuters.com/world/3"
+FAKE, FOUND, BLOG = "https://sudantribune.com/article-123456", "https://apnews.com/article/4", "https://blog.example/5"
+UNREAD = "https://www.dabangasudan.org/6"
+tools = [{"index": 0, "name": "browser.search", "type": "browser_search",
+          "search_results": {"results": [{"url": FOUND, "content": ""}]}},
+         opened(1, BBC), opened(2, UN), opened(3, GONE), opened(4, BLOCKED), opened(5, BLOG), opened(6, UNREAD, "")]
+
+
+def visit(url, **kwargs):
+    response = requests.Response()
+    response.status_code = {GONE: 404, BLOCKED: 403}.get(url, 200)
+    response.raw = io.BytesIO()
+    return response
+
+
+def verify(content, tools):
+    answer = requests.Response()
+    answer.status_code = 200
+    answer._content = json.dumps({"choices": [{"message": {"content": content, "executed_tools": tools}}]}).encode()
+    core.requests.post, core.requests.get = (lambda *a, **k: answer), visit
+    return core.verify("خبر", "key")
+
+
+text = "مؤيد. بدأت الأحداث يوم السبت【2†L1-L3】.\n\n**المصادر:**\n" + "\n".join(
+    f"- {u} (بيان رسمي منشور على موقع الجهة نفسها)" for u in (BBC.replace("www.", "") + "/", GONE, BLOCKED, FAKE, FOUND, BLOG, UNREAD))
+answer, links = verify(text, tools)
+check("sources: opened pages kept, invented, dead, unread and unlisted dropped", links == [BBC, UN, BLOCKED])
+check("answer: no links or source list left in the text", answer == "مؤيد. بدأت الأحداث يوم السبت.")
+check("nothing opened: no links", verify(text, tools[:1])[1] == [])
+check("one site only: warning", verify("مؤيد. " + BBC, tools)[0].startswith("تنبيه"))
 check("both copies of core.py match", (ROOT / "core.py").read_text("utf-8") == (ROOT / "deploy/core.py").read_text("utf-8"))
 
 print(f"\n{len(failed)} failed" if failed else "\nAll passed")
