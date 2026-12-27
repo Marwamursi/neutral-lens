@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neutral Lens | العدسة المحايدة</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
-<main>
-  <header>
-    <div class="scene" aria-hidden="true">
-      <div class="lens">
-        <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="core"></i>
-      </div>
-    </div>
+<header class="top">
+  <div>
     <h1>العدسة المحايدة</h1>
-    <p>Neutral Lens: أداة لتحليل صياغة الأخبار، وقد تخطئ.</p>
-  </header>
-
-  <section class="card tilt">
+    <p>تراجع صياغة الخبر السياسي السوداني، وتبحث عنه في المصادر. قد تخطئ الأداة.</p>
+    <p class="sample">شنّت القوات حملة <del>شرسة</del></p>
+  </div>
+</header>
+<main>
+  <section class="card write">
     <label for="text">الصق نص الخبر هنا</label>
     <textarea id="text" maxlength="4000" dir="auto"></textarea>
     <div class="buttons">
@@ -27,6 +26,25 @@
       <button id="verify" class="ghost">تحقق من المصادر</button>
     </div>
     <p id="limits" class="limits">نسخة تجريبية: لكل مستخدم نحو 5 تحليلات و3 عمليات تحقق يومياً.</p>
+  </section>
+
+  <div id="loader" role="status" hidden><span id="loader-text"></span><i></i></div>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" class="card" hidden>
+    <h2>النص</h2>
+    <p id="marked" dir="auto"></p>
+    <div class="legend"><b class="loaded">كلمة مشحونة</b><b class="opinion">رأي</b><b class="unsourced">دون مصدر</b></div>
+    <h2>الملاحظات</h2>
+    <ul id="notes"></ul>
+    <h2>صياغة محايدة</h2>
+    <p id="neutral" dir="auto"></p>
+  </section>
+
+  <section id="check" class="card" hidden>
+    <h2>التحقق</h2>
+    <p id="answer" dir="auto"></p>
+    <ul id="links"></ul>
   </section>
 
   <section id="pro" class="card pro" hidden>
@@ -67,26 +85,7 @@
       </div>
     </details>
   </section>
-
-  <div id="loader" hidden><span></span><span></span><span></span></div>
-  <p id="error" role="alert" hidden></p>
-
-  <section id="result" class="card reveal" hidden>
-    <h2>النص</h2>
-    <p id="marked" dir="auto"></p>
-    <div class="legend"><b class="loaded">كلمة مشحونة</b><b class="opinion">رأي</b><b class="unsourced">دون مصدر</b></div>
-    <h2>الملاحظات</h2>
-    <ul id="notes"></ul>
-    <h2>صياغة محايدة</h2>
-    <p id="neutral" dir="auto"></p>
-  </section>
-
-  <section id="check" class="card reveal" hidden>
-    <h2>التحقق</h2>
-    <p id="answer" dir="auto"></p>
-    <ul id="links"></ul>
-  </section>
 </main>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>

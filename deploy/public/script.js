@@ -1,39 +1,4 @@
 const $ = id => document.getElementById(id);
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// 3D rotating globe of dots in the background
-const canvas = $("stars"), ctx = canvas.getContext("2d");
-const dots = Array.from({length: 260}, (_, i) => {
-  const y = 1 - (i / 259) * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
-  return [Math.cos(a) * r, y, Math.sin(a) * r];
-});
-function resize() { canvas.width = innerWidth; canvas.height = innerHeight; if (calm) draw(0); }
-function draw(t) {
-  const size = Math.max(canvas.width, canvas.height) * 0.45, a = t * 0.00012;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (const [x, y, z] of dots) {
-    const rx = x * Math.cos(a) - z * Math.sin(a), rz = x * Math.sin(a) + z * Math.cos(a);
-    const scale = 2.5 / (2.5 - rz);
-    ctx.fillStyle = `rgba(140,200,255,${0.15 + (rz + 1) * 0.2})`;
-    ctx.beginPath();
-    ctx.arc(canvas.width / 2 + rx * size * scale, canvas.height / 2 + y * size * scale, 1.6 * scale, 0, 7);
-    ctx.fill();
-  }
-  if (!calm) requestAnimationFrame(draw);
-}
-addEventListener("resize", resize);
-resize();
-if (!calm) requestAnimationFrame(draw);
-
-// Card tilts toward the mouse
-const card = document.querySelector(".tilt");
-card.addEventListener("mousemove", e => {
-  if (calm) return;
-  const box = card.getBoundingClientRect();
-  const x = (e.clientX - box.left) / box.width - 0.5, y = (e.clientY - box.top) / box.height - 0.5;
-  card.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-});
-card.addEventListener("mouseleave", () => card.style.transform = "");
 
 function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -59,29 +24,38 @@ function showAnalysis(text, data) {
   }
   parts.push(text.slice(last));
   $("marked").replaceChildren(...parts);
-  const notes = data.items.map(i => element("li", `${names[i.type]}: ${i.phrase} — ${i.reason || ""}`));
+  const notes = data.items.map(i => {
+    const li = document.createElement("li");
+    li.append(element("strong", i.phrase), element("span", names[i.type], `kind ${i.type}`),
+              element("p", i.reason || ""));
+    return li;
+  });
   $("notes").replaceChildren(...(notes.length ? notes :
     [element("li", "لم تُرصد عبارات منحازة واضحة، ولا يعني ذلك بالضرورة أن الخبر محايد.")]));
   $("neutral").textContent = data.neutral_version || "";
   $("result").hidden = false;
 }
 
+// Arabic letters instead of %D8%A7 codes. A badly encoded address is shown as it is.
+function readable(url) { try { return decodeURI(url); } catch { return url; } }
+
 function showCheck(data) {
   $("answer").textContent = data.links.length ? data.answer :
     "غير مؤكد: لم يُعثر على رابط من مصدر موثوق، ولا يعني ذلك أن الخبر كاذب.";
   $("links").replaceChildren(...data.links.filter(u => /^https?:\/\//.test(u)).map(url => {
-    const li = document.createElement("li"), a = element("a", url);
+    const li = document.createElement("li"), a = element("a", new URL(url).hostname.replace(/^www\./, ""));
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.dir = "ltr";
-    li.append(a);
+    li.append(a, element("small", readable(url)));
     return li;
   }));
   $("check").hidden = false;
 }
 
-async function run(path, show) {
+async function run(path, waiting, show) {
   const text = $("text").value.trim();
   $("error").hidden = true;
   $("result").hidden = $("check").hidden = true;
+  $("loader-text").textContent = waiting;
   $("loader").hidden = false;
   $("analyse").disabled = $("verify").disabled = true;
   try {
@@ -99,8 +73,8 @@ async function run(path, show) {
     $("analyse").disabled = $("verify").disabled = false;
   }
 }
-$("analyse").onclick = () => run("/api/analyse", (data, text) => showAnalysis(text, data));
-$("verify").onclick = () => run("/api/verify", showCheck);
+$("analyse").onclick = () => run("/api/analyse", "جارٍ تحليل الصياغة.", (data, text) => showAnalysis(text, data));
+$("verify").onclick = () => run("/api/verify", "جارٍ البحث في المصادر. قد يستغرق ذلك دقيقة ونصف الدقيقة.", showCheck);
 
 // ---- Pro subscription (bank transfer, approved by hand) ----
 // The token lives in this browser only. Storage can be blocked (private windows), so every
