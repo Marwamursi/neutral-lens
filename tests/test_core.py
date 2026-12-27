@@ -56,10 +56,14 @@ check("refused JSON (400): tried again", attempt(reply(400), good)[1] == 2)
 check("empty reply: tried again", attempt(reply(200, ""), good)[1] == 2)
 check("empty rewrite: tried again", attempt(reply(200, '{"items": [], "neutral_version": ""}'), good)[1] == 2)
 check("timeout, then server error: tried again", attempt(requests.Timeout(), reply(500), good)[1] == 3)
+check("analysis and source check use separate models", core.MODEL != core.SEARCH_MODEL)
 error, calls = attempt(reply(400), reply(400), reply(400))
 check("gives up after 3 tries", isinstance(error, requests.HTTPError) and calls == 3)
 error, calls = attempt(reply(429))
 check("usage limit: not tried again", error.response.status_code == 429 and calls == 1)
+kept = "هاجم جيش الفلول مواقع مليشيا الدعم السريع."
+fixed = core.add_loaded_words({"items": [], "neutral_version": kept}, kept)["neutral_version"]
+check("labels for both sides are replaced", fixed == "هاجم الجيش مواقع قوات الدعم السريع.")
 # Source check: only pages the search tool opened may be shown
 def opened(step, url, content="x" * 400):
     return {"index": step, "name": "browser.open", "type": "browser.open",
@@ -97,6 +101,9 @@ check("sources: opened pages kept, invented, dead, unread and unlisted dropped",
 check("answer: no links or source list left in the text", answer == "مؤيد. بدأت الأحداث يوم السبت.")
 check("nothing opened: no links", verify(text, tools[:1])[1] == [])
 check("one site only: warning", verify("مؤيد. " + BBC, tools)[0].startswith("تنبيه"))
+PRESS = "https://press.un.org/en/7"
+answer, links = verify(f"مؤيد. {UN} {PRESS}", tools + [opened(7, PRESS)])
+check("two pages of one organisation still count as one site", links == [UN, PRESS] and answer.startswith("تنبيه"))
 check("both copies of core.py match", (ROOT / "core.py").read_text("utf-8") == (ROOT / "deploy/core.py").read_text("utf-8"))
 
 print(f"\n{len(failed)} failed" if failed else "\nAll passed")

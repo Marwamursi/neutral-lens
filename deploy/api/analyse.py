@@ -52,7 +52,11 @@ def run(request, action, name, limit=5, pro_limit=100):
     except Exception as error:  # details go to the server log, not to visitors
         print(repr(error))
         give_back(visitor)  # a failed request does not count
-        if getattr(getattr(error, "response", None), "status_code", None) == 429:
+        response = getattr(error, "response", None)
+        if getattr(response, "status_code", None) == 429:
+            if "per day" in response.text:
+                service = {"analyse": "تحليل الصياغة", "verify": "التحقق من المصادر"}[name]
+                return reply(request, 429, {"error": f"بلغت خدمة {service} حدها اليومي لجميع المستخدمين. يرجى المحاولة بعد بضع ساعات."})
             return reply(request, 429, {"error": "بلغت الخدمة حد الاستخدام العام. يرجى الانتظار دقيقة ثم المحاولة مجدداً."})
         return reply(request, 502, {"error": "حدث خطأ أو بلغت الخدمة حد الاستخدام. يرجى المحاولة بعد قليل."})
 

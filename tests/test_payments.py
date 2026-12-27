@@ -14,6 +14,8 @@ for name in ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"):
 os.environ.update(GROQ_API_KEY="g", BANK_ACCOUNT="1234567", BANK_ACCOUNT_NAME="Test Holder",
                   PRO_PRICE_SDG="15000", PRO_DAYS="30", ADMIN_PASSWORD="test-admin", CONTACT="a@example.test")
 
+import requests
+
 import billing
 import core
 
@@ -71,6 +73,22 @@ def newest_order():
 check("free: 5 analyses, then 429", [call("analyse", {"text": "x"})[0] for _ in range(6)] == [200] * 5 + [429])
 check("free: 3 source checks, then 429", [call("verify", {"text": "x"})[0] for _ in range(4)] == [200] * 3 + [429])
 check("empty text refused", call("analyse", {"text": " "})[0] == 400)
+
+# Groq's own limits: a used-up day and a busy minute need different advice
+def limited(period):
+    def fail(text, key):
+        response = requests.Response()
+        response.status_code, response._content = 429, f"Rate limit reached on tokens {period}".encode()
+        raise requests.HTTPError(response=response)
+    return fail
+
+
+working = core.analyse, core.verify
+core.analyse, core.verify = limited("per minute"), limited("per day")
+check("busy minute: asked to wait a minute", "دقيقة" in call("analyse", {"text": "x"}, ip="3.3.3.3")[1]["error"])
+replies = [call("verify", {"text": "x"}, ip="3.3.3.3") for _ in range(4)]
+check("used-up day: says so, and does not count", all(s == 429 and "حدها اليومي" in d["error"] for s, d in replies))
+core.analyse, core.verify = working
 
 # Bank transfer
 ALI = {"name": "Ali", "contact": "0912345678"}

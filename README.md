@@ -52,4 +52,4 @@ Setup:
 
 ## Limits
 
-The live site is a demo on a free API plan. Each visitor (by IP) gets about 5 analyses and 3 source checks per day; Pro subscribers get 100 and 50. With Upstash set, the counters survive restarts; without it they are kept in memory and are best effort only.
+The live site is a demo on a free API plan. The analysis and the source check use different Groq models (`GROQ_MODEL`, `GROQ_SEARCH_MODEL`), because Groq limits each model separately and one source check can use up most of a day's tokens. Each visitor (by IP) gets about 5 analyses and 3 source checks per day; Pro subscribers get 100 and 50. With Upstash set, the counters survive restarts; without it they are kept in memory and are best effort only.
