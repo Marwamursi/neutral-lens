@@ -16,9 +16,6 @@ a{color:var(--blue)}
 h1{font-size:1.9rem;line-height:1.4;font-weight:700}
 main>h1{padding-top:36px}
 .top p{color:#d3e2dc}
-.sample{margin-top:20px;font:700 clamp(1.7rem,7vw,2.7rem)/1.6 var(--news);color:#fff!important}
-.sample del{text-decoration:none;color:#ffc2c2;background:linear-gradient(#ff7d7d,#ff7d7d) right 58%/100% 4px no-repeat;animation:strike .6s .5s ease-out backwards}
-@keyframes strike{from{background-size:0 4px;color:#fff}}
 
 /* Sheets */
 .card{margin-top:20px;padding:24px;background:var(--sheet);border-radius:6px}
